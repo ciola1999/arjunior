@@ -4,6 +4,7 @@ import {
   Environment,
   Lightformer,
   PerformanceMonitor,
+  Sparkles,
 } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
@@ -81,12 +82,20 @@ export default function Scene3D({
         color={isDark ? "#22d3ee" : "#bae6fd"}
       />
       {isDark ? (
-        <pointLight
-          position={[1.8, -0.5, -1.8]}
-          intensity={2.4}
-          distance={7}
-          color="#2dd4bf"
-        />
+        <>
+          <pointLight
+            position={[1.8, -0.5, -1.8]}
+            intensity={2.4}
+            distance={7}
+            color="#2dd4bf"
+          />
+          <pointLight
+            position={[-2.2, 1.8, 1.4]}
+            intensity={1.7}
+            distance={8}
+            color="#f59e0b"
+          />
+        </>
       ) : null}
 
       <Environment resolution={128} frames={1}>
@@ -102,6 +111,14 @@ export default function Scene3D({
           scale={[4, 4, 1]}
           color={isDark ? "#22d3ee" : "#e2e8f0"}
         />
+        {isDark ? (
+          <Lightformer
+            intensity={1.25}
+            position={[4, 2.5, 2]}
+            scale={[4, 3, 1]}
+            color="#f59e0b"
+          />
+        ) : null}
       </Environment>
 
       <DeviceMockup3D
@@ -109,6 +126,27 @@ export default function Scene3D({
         isDark={isDark}
         pointerRef={pointerRef}
       />
+
+      {isDark ? (
+        <>
+          <Sparkles
+            count={26}
+            scale={[6.5, 4.0, 3.0]}
+            size={1.55}
+            speed={0.22}
+            opacity={0.45}
+            color="#fcd34d"
+          />
+          <Sparkles
+            count={14}
+            scale={[6.0, 3.5, 2.5]}
+            size={1.25}
+            speed={0.18}
+            opacity={0.35}
+            color="#22d3ee"
+          />
+        </>
+      ) : null}
     </Canvas>
   );
 }

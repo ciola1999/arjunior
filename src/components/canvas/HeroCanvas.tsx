@@ -45,19 +45,19 @@ function FallbackShowcase({
       : DESKTOP_SCREENS.dashboard;
 
   return (
-    <div className="fallback-tilt-stage flex h-full w-full items-center justify-center px-2 py-4">
-      <div className="fallback-tilt-card relative flex w-full max-w-[520px] items-end justify-center">
+    <div className="fallback-tilt-stage flex h-full w-full items-center justify-center px-3 py-4">
+      <div className="fallback-tilt-card relative flex w-full max-w-[540px] items-end justify-center">
         <div
           className={cn(
-            "w-[88%] overflow-hidden rounded-xl border border-border bg-surface transition-transform duration-300",
+            "w-[89%] overflow-hidden rounded-xl border border-border bg-surface transition-transform duration-300 dark:border-amber-500/25",
             isDark
-              ? "shadow-[0_0_40px_-14px_rgba(34,211,238,0.4)]"
+              ? "shadow-[0_0_42px_-16px_rgba(245,158,11,0.35)]"
               : "shadow-md",
             isMobileFocus ? "scale-[0.94] opacity-85" : "scale-100 opacity-100",
           )}
         >
           <div className="flex items-center gap-1.5 border-b border-border bg-surface-muted px-3 py-2">
-            <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-zinc-600" />
+            <span className="h-2 w-2 rounded-full bg-amber-500/70" />
             <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-zinc-600" />
             <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-zinc-600" />
             <span className="ml-2 truncate font-mono text-[11px] text-fg-muted">
@@ -67,18 +67,18 @@ function FallbackShowcase({
           <img
             src={desktopSrc}
             alt={t.hero.previewCaption}
-            width={1280}
-            height={800}
+            width={1440}
+            height={900}
             fetchPriority="high"
-            className="aspect-[16/10] w-full object-cover"
+            className="aspect-[16/10] w-full object-contain bg-surface-muted"
           />
         </div>
 
         <div
           className={cn(
-            "absolute -bottom-2 right-0 w-[28%] min-w-[100px] overflow-hidden rounded-xl border-2 border-border-input bg-surface transition-transform duration-300",
+            "absolute -bottom-2 right-0 w-[26%] min-w-[96px] overflow-hidden rounded-xl border-2 border-border-input bg-surface transition-transform duration-300 dark:border-amber-400/50",
             isDark
-              ? "shadow-[0_0_28px_-10px_rgba(45,212,191,0.45)]"
+              ? "shadow-[0_0_28px_-10px_rgba(34,211,238,0.45)]"
               : "shadow-lg",
             isMobileFocus
               ? "-translate-x-8 -translate-y-2 scale-110"
@@ -177,6 +177,7 @@ export function HeroCanvas() {
   }, []);
 
   const isDark = mounted && resolvedTheme === "dark";
+  const showBorderless3D = mounted && canUse3D && isDesktopOrTablet;
   const screenKeys: ScreenKey[] = ["dashboard", "students", "mobile"];
 
   return (
@@ -185,9 +186,14 @@ export function HeroCanvas() {
         ref={containerRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="relative h-[300px] sm:h-[360px] lg:h-[420px] w-full overflow-hidden rounded-2xl border border-border bg-surface"
+        className={cn(
+          "relative w-full overflow-hidden",
+          showBorderless3D
+            ? "h-[340px] sm:h-[400px] lg:h-[500px] bg-transparent"
+            : "h-[310px] sm:h-[360px] rounded-2xl border border-border bg-surface",
+        )}
       >
-        {mounted && canUse3D && isDesktopOrTablet ? (
+        {showBorderless3D ? (
           <Scene3D
             activeScreen={activeScreen}
             isDark={isDark}
@@ -201,10 +207,10 @@ export function HeroCanvas() {
         )}
       </div>
 
-      {/* Screen Switcher */}
-      <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-between">
+      {/* Single-row Screen Switcher + clean caption below */}
+      <div className="flex flex-col items-center gap-2">
         <fieldset
-          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-lg border border-border bg-surface p-1"
+          className="inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-border bg-surface p-1 dark:border-amber-500/25"
           aria-label={t.hero.switcherLabel}
         >
           {screenKeys.map((key) => {
@@ -216,9 +222,9 @@ export function HeroCanvas() {
                 aria-pressed={pressed}
                 onClick={() => setActiveScreen(key)}
                 className={cn(
-                  "min-h-10 rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors",
+                  "min-h-9 shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors",
                   pressed
-                    ? "bg-accent text-accent-fg"
+                    ? "bg-accent text-accent-fg dark:bg-amber-400 dark:text-zinc-950"
                     : "text-fg-muted hover:bg-surface-muted hover:text-fg",
                 )}
               >
@@ -227,7 +233,7 @@ export function HeroCanvas() {
             );
           })}
         </fieldset>
-        <p className="text-center text-xs text-fg-muted sm:text-right">
+        <p className="text-center text-xs text-fg-muted">
           {t.hero.previewCaption}
         </p>
       </div>

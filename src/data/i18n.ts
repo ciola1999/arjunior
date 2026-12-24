@@ -5,7 +5,7 @@ export type ScreenKey = "dashboard" | "students" | "mobile";
 export type ContactPurpose = "cv_request" | "job_offer" | "tech_discussion";
 
 export interface ProjectGalleryItem {
-  key: ScreenKey;
+  key: ScreenKey | "sync";
   label: string;
   src: string;
   alt: string;
@@ -205,7 +205,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         mobile: "Presensi Mobile",
       },
       previewCaption:
-        "Pratinjau data demo: Yayasan Pendidikan Mekarsari (QR disamarkan)",
+        "Tangkapan layar asli dengan data demo & penyamaran privasi",
       fallbackBadge: "Mode Pratinjau Ringan",
     },
     bento: {
@@ -256,7 +256,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     projects: {
       heading: "Studi Kasus Terpilih",
       subheading:
-        "Seluruh tangkapan layar memakai data demo Yayasan Pendidikan Mekarsari dengan kode QR disamarkan dan watermark pratinjau.",
+        "Seluruh tangkapan layar aplikasi telah melalui penyamaran privasi (nama/identitas sensitif disensor), bersih metadata EXIF, dan diberi watermark tipis.",
       readCaseStudy: "Baca Studi Kasus",
       closeDrawer: "Tutup detail studi kasus",
       galleryLabel: "Pilih layar pratinjau proyek",
@@ -264,7 +264,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       solutionLabel: "Solusi",
       outcomeLabel: "Dampak Operasional",
       stackLabel: "Tech Stack Pendukung",
-      previewBadge: "Pratinjau Placeholder (Data Demo)",
+      previewBadge: "Data Demo Tersensor",
       items: [
         {
           id: "school-management",
@@ -274,9 +274,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
             "Platform operasional sekolah 37+ modul yang menyatukan administrasi harian, presensi, dan pelaporan dengan arsitektur offline-first lintas Web, Desktop, dan Android.",
           image: "/images/projects/school-dashboard.webp",
           imageAlt:
-            "Pratinjau dashboard Sistem Manajemen Sekolah dengan data demo",
-          width: 1280,
-          height: 800,
+            "Tangkapan layar dashboard Sistem Manajemen Sekolah dengan data demo",
+          width: 1440,
+          height: 900,
           featured: true,
           tags: [
             "Operasional 37+ Modul",
@@ -310,30 +310,38 @@ export const dictionaries: Record<Locale, Dictionary> = {
                 key: "dashboard",
                 label: "Dashboard",
                 src: "/images/projects/school-dashboard.webp",
-                alt: "Pratinjau layar Dashboard Sistem Manajemen Sekolah (data demo)",
-                width: 1280,
-                height: 800,
+                alt: "Tangkapan layar Dashboard Sistem Manajemen Sekolah (data demo)",
+                width: 1440,
+                height: 900,
               },
               {
                 key: "students",
                 label: "Data Siswa",
                 src: "/images/projects/school-students.webp",
-                alt: "Pratinjau layar Data Siswa dengan kode QR disamarkan (data demo)",
-                width: 1280,
-                height: 800,
+                alt: "Tangkapan layar Data Siswa dengan identitas disamarkan",
+                width: 1440,
+                height: 900,
               },
               {
                 key: "mobile",
                 label: "Presensi Mobile",
                 src: "/images/projects/school-mobile.webp",
-                alt: "Pratinjau layar Presensi Mobile Android (data demo)",
+                alt: "Tangkapan layar aplikasi Android Presensi Mobile (identitas disamarkan)",
                 width: 540,
                 height: 1120,
                 isPortrait: true,
               },
+              {
+                key: "sync",
+                label: "Sinkronisasi Offline-First",
+                src: "/images/projects/school-sync.webp",
+                alt: "Tangkapan layar status sinkronisasi offline-first berhasil tanpa konflik",
+                width: 1440,
+                height: 900,
+              },
             ],
             demoNote:
-              "Gambar menggunakan placeholder pratinjau data demo (Yayasan Pendidikan Mekarsari) dan dapat diganti langsung di public/images/projects/.",
+              "Tangkapan layar asli dengan data demo; identitas siswa, NISN, wali, serta merek internal telah disamarkan dan EXIF dihapus.",
           },
         },
         {
@@ -344,9 +352,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
             "Aplikasi desktop 7 modul operasional untuk pencatatan aktivitas kerja, administrasi SDM, dan notifikasi internal melalui Telegram.",
           image: "/images/projects/mini-erp.webp",
           imageAlt:
-            "Pratinjau antarmuka Mini-ERP Operasional dan HRIS dengan data demo",
-          width: 1280,
-          height: 800,
+            "Tangkapan layar antarmuka Penggajian dan Operasional HRIS (identitas disamarkan)",
+          width: 1440,
+          height: 900,
           featured: false,
           tags: ["Administrasi SDM", "7 Modul", "Notifikasi Telegram"],
           details: {
@@ -368,7 +376,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
               "Telegram Bot API",
             ],
             demoNote:
-              "Tampilan saat ini memakai placeholder pratinjau. Ganti berkas mini-erp.webp di public/images/projects/ untuk tangkapan layar final.",
+              "Tangkapan layar asli modul penggajian/operasional dengan taskbar dipotong, identitas internal disamarkan, dan EXIF dihapus.",
           },
         },
         {
@@ -379,9 +387,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
             "Penyusunan materi visual kampanye, halaman informasi penerimaan murid baru, dan pengelolaan publikasi digital institusi pendidikan.",
           image: "/images/projects/spmb-promo.webp",
           imageAlt:
-            "Pratinjau desain materi kampanye dan halaman informasi SPMB",
-          width: 1280,
-          height: 800,
+            "Tangkapan layar desain halaman informasi publik dan promosi SPMB (identitas disamarkan)",
+          width: 1440,
+          height: 900,
           featured: false,
           tags: ["Publikasi Digital", "Materi Kampanye", "Landing Page"],
           details: {
@@ -402,7 +410,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
               "Tailwind CSS",
             ],
             demoNote:
-              "Tampilan saat ini memakai placeholder pratinjau. Ganti berkas spmb-promo.webp di public/images/projects/ untuk tangkapan layar final.",
+              "Tangkapan layar asli halaman publik SPMB dengan merek internal dan thumbnail foto kecil disamarkan serta EXIF dihapus.",
           },
         },
       ],
@@ -575,8 +583,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         students: "Student Data",
         mobile: "Mobile Attendance",
       },
-      previewCaption:
-        "Demo data preview: Yayasan Pendidikan Mekarsari (QR blurred)",
+      previewCaption: "Real app screenshots with demo data & privacy masking",
       fallbackBadge: "Lightweight Preview Mode",
     },
     bento: {
@@ -628,7 +635,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     projects: {
       heading: "Selected Case Studies",
       subheading:
-        "All preview images use Yayasan Pendidikan Mekarsari demo data with blurred QR areas and a subtle preview watermark.",
+        "All application screenshots have been privacy-masked (sensitive names/identifiers blurred), stripped of EXIF metadata, and lightly watermarked.",
       readCaseStudy: "Read Case Study",
       closeDrawer: "Close case study details",
       galleryLabel: "Select project preview screen",
@@ -636,7 +643,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       solutionLabel: "Solution",
       outcomeLabel: "Operational Impact",
       stackLabel: "Supporting Tech Stack",
-      previewBadge: "Placeholder Preview (Demo Data)",
+      previewBadge: "Privacy-Masked Demo",
       items: [
         {
           id: "school-management",
@@ -645,9 +652,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
           summary:
             "A 37+ module school operations suite unifying daily administration, attendance, and reporting with offline-first sync across Web, Desktop, and Android.",
           image: "/images/projects/school-dashboard.webp",
-          imageAlt: "School Management System dashboard preview with demo data",
-          width: 1280,
-          height: 800,
+          imageAlt:
+            "School Management System dashboard screenshot with demo data",
+          width: 1440,
+          height: 900,
           featured: true,
           tags: [
             "37+ Ops Modules",
@@ -681,30 +689,38 @@ export const dictionaries: Record<Locale, Dictionary> = {
                 key: "dashboard",
                 label: "Dashboard",
                 src: "/images/projects/school-dashboard.webp",
-                alt: "School Management System Dashboard preview (demo data)",
-                width: 1280,
-                height: 800,
+                alt: "School Management System Dashboard screenshot (demo data)",
+                width: 1440,
+                height: 900,
               },
               {
                 key: "students",
                 label: "Student Data",
                 src: "/images/projects/school-students.webp",
-                alt: "Student Data screen preview with blurred QR code (demo data)",
-                width: 1280,
-                height: 800,
+                alt: "Student Data screenshot with sensitive identifiers blurred",
+                width: 1440,
+                height: 900,
               },
               {
                 key: "mobile",
                 label: "Mobile Attendance",
                 src: "/images/projects/school-mobile.webp",
-                alt: "Android Mobile Attendance screen preview (demo data)",
+                alt: "Android Mobile Attendance screenshot (branding blurred)",
                 width: 540,
                 height: 1120,
                 isPortrait: true,
               },
+              {
+                key: "sync",
+                label: "Offline-First Sync",
+                src: "/images/projects/school-sync.webp",
+                alt: "Offline-first sync success screen with zero conflicts",
+                width: 1440,
+                height: 900,
+              },
             ],
             demoNote:
-              "This image is a demo placeholder (Yayasan Pendidikan Mekarsari) and can be replaced directly inside public/images/projects/.",
+              "Real application screenshot with demo data; student names, NISNs, parent name, and internal branding are masked and EXIF is stripped.",
           },
         },
         {
@@ -715,9 +731,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
             "A 7-module desktop application covering daily operations, HR administration, and internal Telegram notifications.",
           image: "/images/projects/mini-erp.webp",
           imageAlt:
-            "Operational Mini-ERP and HRIS interface preview with demo data",
-          width: 1280,
-          height: 800,
+            "Operational Mini-ERP and HRIS payroll screenshot (branding masked)",
+          width: 1440,
+          height: 900,
           featured: false,
           tags: ["HR Administration", "7 Modules", "Telegram Alerts"],
           details: {
@@ -739,7 +755,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
               "Telegram Bot API",
             ],
             demoNote:
-              "Currently displaying a preview placeholder. Replace mini-erp.webp in public/images/projects/ with your final screenshot.",
+              "Real payroll/operations screenshot with OS taskbar cropped, internal branding masked, and EXIF stripped.",
           },
         },
         {
@@ -749,9 +765,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
           summary:
             "Campaign visual assets, admissions landing page, and structured digital publishing for an educational institution.",
           image: "/images/projects/spmb-promo.webp",
-          imageAlt: "SPMB campaign visual and landing page preview",
-          width: 1280,
-          height: 800,
+          imageAlt:
+            "SPMB public admissions landing page screenshot (branding masked)",
+          width: 1440,
+          height: 900,
           featured: false,
           tags: ["Digital Publishing", "Campaign Visuals", "Landing Page"],
           details: {
@@ -772,7 +789,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
               "Tailwind CSS",
             ],
             demoNote:
-              "Currently displaying a preview placeholder. Replace spmb-promo.webp in public/images/projects/ with your final screenshot.",
+              "Real SPMB public page screenshot with internal branding and small photo insets masked, EXIF stripped.",
           },
         },
       ],

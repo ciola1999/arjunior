@@ -4,17 +4,15 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
-import {
-  Reveal,
-  StaggerGroup,
-  StaggerItem,
-} from "@/components/ui/motion-primitives";
+import { Reveal } from "@/components/ui/motion-primitives";
+import { Scroll3DCard } from "@/components/ui/scroll-3d-card";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { useLanguage } from "@/context/LanguageContext";
 import type { ProjectItem } from "@/data/i18n";
 import { cn } from "@/lib/utils";
 
 export function ProjectsSection() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
@@ -23,123 +21,104 @@ export function ProjectsSection() {
     setGalleryIndex(0);
   };
 
-  const featured = t.projects.items.find((item) => item.featured);
-  const secondary = t.projects.items.filter((item) => !item.featured);
   const activeGallery = activeProject?.details.gallery;
   const activeSlide = activeGallery?.[galleryIndex] ?? null;
 
   return (
-    <section
-      id="karya"
-      className="scroll-mt-20 border-b border-border py-14 sm:py-20"
-    >
+    <section id="karya" className="relative scroll-mt-20 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal className="max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs font-semibold tracking-wider text-gold">
+              02 / {lang === "id" ? "STUDI KASUS" : "CASE STUDIES"}
+            </span>
+            <span
+              className="h-px w-12 bg-gradient-to-r from-amber-500/70 to-transparent"
+              aria-hidden="true"
+            />
+          </div>
+          <h2 className="font-display mt-2.5 text-3xl font-normal tracking-tight text-fg sm:text-5xl">
             {t.projects.heading}
           </h2>
-          <p className="mt-2.5 text-base leading-relaxed text-fg-muted">
+          <p className="mt-3 text-base leading-relaxed text-fg-muted">
             {t.projects.subheading}
           </p>
         </Reveal>
 
-        <div className="mt-8 flex flex-col gap-6">
-          {/* Featured Project: full-width split */}
-          {featured ? (
-            <Reveal delay={0.05}>
-              <article className="theme-surface grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-surface transition-all duration-200 hover:border-border-input md:hover:-translate-y-0.5 lg:grid-cols-12">
-                <div className="relative bg-surface-muted lg:col-span-7">
-                  <img
-                    src={featured.image}
-                    alt={featured.imageAlt}
-                    width={featured.width}
-                    height={featured.height}
-                    loading="lazy"
-                    className="aspect-[16/10] h-full w-full object-cover"
-                  />
-                </div>
-                <div className="flex flex-col justify-between gap-6 p-6 lg:col-span-5 lg:p-8">
-                  <div>
-                    <Badge variant="accent">{featured.category}</Badge>
-                    <h3 className="mt-3 text-xl font-bold text-fg leading-snug sm:text-2xl">
-                      {featured.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
-                      {featured.summary}
-                    </p>
-                    <ul className="mt-5 flex flex-wrap gap-1.5">
-                      {featured.tags.map((tag) => (
-                        <li key={tag}>
-                          <span className="inline-block rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs text-fg-muted">
-                            {tag}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <Button
-                      variant="primary"
-                      size="md"
-                      onClick={() => openProject(featured)}
-                    >
-                      {t.projects.readCaseStudy}
-                    </Button>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          ) : null}
-
-          {/* Secondary Projects: 2-column grid */}
-          <StaggerGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {secondary.map((project) => (
-              <StaggerItem key={project.id}>
-                <article className="theme-surface flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition-all duration-200 hover:border-border-input md:hover:-translate-y-0.5">
-                  <div className="bg-surface-muted">
+        {/* 3D Scroll-Driven Sticky Perspective Deck */}
+        <div className="mt-10 flex flex-col gap-8 lg:gap-12 lg:pb-12">
+          {t.projects.items.map((project, index) => (
+            <Scroll3DCard
+              key={project.id}
+              index={index}
+              total={t.projects.items.length}
+            >
+              <SpotlightCard
+                beam={project.featured}
+                className="group overflow-hidden shadow-sm dark:shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)]"
+              >
+                <article className="grid grid-cols-1 lg:grid-cols-12">
+                  {/* Unclipped 16:10 screenshot preview */}
+                  <div className="relative flex items-center justify-center overflow-hidden border-b border-border bg-surface-muted lg:col-span-7 lg:border-b-0 lg:border-r dark:bg-zinc-950">
                     <img
                       src={project.image}
                       alt={project.imageAlt}
                       width={project.width}
                       height={project.height}
                       loading="lazy"
-                      className="aspect-[16/10] w-full object-cover"
+                      className="aspect-[16/10] h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col justify-between gap-5 p-6">
+
+                  {/* Case Study Details */}
+                  <div className="flex flex-col justify-between gap-6 p-6 lg:col-span-5 lg:p-8">
                     <div>
-                      <Badge variant="teal">{project.category}</Badge>
-                      <h3 className="mt-3 text-lg font-bold text-fg leading-snug sm:text-xl">
+                      <div className="flex items-center justify-between gap-3">
+                        <Badge variant={project.featured ? "accent" : "teal"}>
+                          {project.category}
+                        </Badge>
+                        <span className="font-mono text-xs font-semibold text-gold">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-3.5 text-xl font-bold text-fg leading-snug sm:text-2xl">
                         {project.title}
                       </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-fg-muted">
+                      <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
                         {project.summary}
                       </p>
-                      <ul className="mt-4 flex flex-wrap gap-1.5">
+
+                      <ul className="mt-5 flex flex-wrap gap-1.5">
                         {project.tags.map((tag) => (
                           <li key={tag}>
-                            <span className="inline-block rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs text-fg-muted">
+                            <span className="inline-block rounded-md border border-border bg-surface-muted px-2.5 py-0.5 font-mono text-xs text-fg-muted dark:border-zinc-800">
                               {tag}
                             </span>
                           </li>
                         ))}
                       </ul>
                     </div>
-                    <div>
+
+                    <div className="flex items-center justify-between gap-3 border-t border-border pt-5 dark:border-amber-500/20">
                       <Button
-                        variant="outline"
+                        variant={project.featured ? "primary" : "outline"}
                         size="md"
                         onClick={() => openProject(project)}
                       >
                         {t.projects.readCaseStudy}
                       </Button>
+                      <span className="font-mono text-xs text-fg-muted">
+                        {project.details.gallery
+                          ? `${project.details.gallery.length} ${lang === "id" ? "layar" : "screens"}`
+                          : project.details.stack[0]}
+                      </span>
                     </div>
                   </div>
                 </article>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
+              </SpotlightCard>
+            </Scroll3DCard>
+          ))}
         </div>
       </div>
 
@@ -164,10 +143,10 @@ export function ProjectsSection() {
                     width={activeSlide.width}
                     height={activeSlide.height}
                     className={cn(
-                      "rounded-md object-cover",
+                      "rounded-md",
                       activeSlide.isPortrait
-                        ? "max-h-[340px] w-auto"
-                        : "aspect-[16/10] w-full",
+                        ? "max-h-[380px] w-auto object-contain"
+                        : "aspect-[16/10] w-full object-contain",
                     )}
                   />
                 </div>
@@ -186,7 +165,7 @@ export function ProjectsSection() {
                         className={cn(
                           "min-h-10 rounded-md border px-3 py-1.5 font-mono text-xs font-medium transition-colors",
                           pressed
-                            ? "border-accent bg-accent text-accent-fg"
+                            ? "border-accent bg-accent text-accent-fg dark:border-amber-400 dark:bg-amber-400 dark:text-zinc-950"
                             : "border-border bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg",
                         )}
                       >
@@ -203,7 +182,7 @@ export function ProjectsSection() {
                   alt={activeProject.imageAlt}
                   width={activeProject.width}
                   height={activeProject.height}
-                  className="aspect-[16/10] w-full object-cover"
+                  className="aspect-[16/10] w-full object-contain"
                 />
               </div>
             )}
@@ -230,9 +209,9 @@ export function ProjectsSection() {
               </p>
             </section>
 
-            {/* Operational Impact BEFORE Tech Stack (aligned with /grill-me Q4) */}
-            <section className="rounded-lg border border-border bg-surface-muted p-4">
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-wide text-fg">
+            {/* Operational Impact BEFORE Tech Stack */}
+            <section className="rounded-lg border border-border bg-surface-muted p-4 dark:border-amber-500/25">
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-wide text-gold">
                 {t.projects.outcomeLabel}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
@@ -262,6 +241,8 @@ export function ProjectsSection() {
           </div>
         ) : null}
       </Drawer>
+
+      <div className="gold-hairline absolute inset-x-0 bottom-0" />
     </section>
   );
 }

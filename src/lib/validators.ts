@@ -92,9 +92,9 @@ export function isAllowedOrigin(
   const parsedOrigin = normalizeOrigin(originHeader);
   if (!parsedOrigin) return false;
 
-  const allowed = new Set<string>();
-  const primaryOrigin = normalizeOrigin(siteUrl) ?? "https://arjunior.my.id";
-  allowed.add(primaryOrigin);
+  const allowed = new Set<string>(["https://arjunior.my.id"]);
+  const primaryOrigin = normalizeOrigin(siteUrl);
+  if (primaryOrigin) allowed.add(primaryOrigin);
 
   if (nodeEnv !== "production") {
     allowed.add("http://localhost:3000");

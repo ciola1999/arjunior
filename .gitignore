@@ -14,3 +14,6 @@ next-env.d.ts
 *.tsbuildinfo
 .vercel/
 .DS_Store
+
+# Raw unredacted screenshots (kept outside public/ for privacy)
+assets-raw/

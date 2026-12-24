@@ -109,11 +109,11 @@ export function DeviceMockup3D({
   const materials = useMemo(() => {
     if (isDark) {
       return {
-        chassis: "#1c1c21",
-        stand: "#27272a",
-        bezel: "#09090b",
-        metalness: 0.82,
-        roughness: 0.32,
+        chassis: "#11131a",
+        stand: "#1c1f28",
+        bezel: "#050608",
+        metalness: 0.88,
+        roughness: 0.26,
         rimColor: "#22d3ee",
         rimSecondary: "#2dd4bf",
       };
@@ -132,14 +132,36 @@ export function DeviceMockup3D({
   const monitorTexture =
     activeScreen === "students" ? textures.students : textures.dashboard;
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const px = pointerRef.current?.x ?? 0;
     const py = pointerRef.current?.y ?? 0;
+    const mobileFocus = activeScreen === "mobile";
+
+    // Smooth camera spring focus on active device
+    const targetCamX = mobileFocus ? 0.72 : 0.28;
+    const targetCamY = mobileFocus ? 0.12 : 0.34;
+    const targetCamZ = mobileFocus ? 4.85 : 5.35;
+    state.camera.position.x = THREE.MathUtils.lerp(
+      state.camera.position.x,
+      targetCamX,
+      dt * 3.5,
+    );
+    state.camera.position.y = THREE.MathUtils.lerp(
+      state.camera.position.y,
+      targetCamY,
+      dt * 3.5,
+    );
+    state.camera.position.z = THREE.MathUtils.lerp(
+      state.camera.position.z,
+      targetCamZ,
+      dt * 3.5,
+    );
+    state.camera.lookAt(mobileFocus ? 0.45 : 0.12, 0.04, 0);
 
     if (rigRef.current) {
-      const targetRotY = px * 0.22 - 0.12;
-      const targetRotX = -py * 0.12 + 0.04;
+      const targetRotY = px * 0.24 - 0.12;
+      const targetRotX = -py * 0.13 + 0.04;
       rigRef.current.rotation.y = THREE.MathUtils.lerp(
         rigRef.current.rotation.y,
         targetRotY,
@@ -153,7 +175,6 @@ export function DeviceMockup3D({
     }
 
     if (monitorRef.current && phoneRef.current) {
-      const mobileFocus = activeScreen === "mobile";
       monitorRef.current.position.z = THREE.MathUtils.lerp(
         monitorRef.current.position.z,
         mobileFocus ? -0.45 : 0,
@@ -194,15 +215,19 @@ export function DeviceMockup3D({
     <>
       <Float speed={1.5} rotationIntensity={0.08} floatIntensity={0.22}>
         <group ref={rigRef} position={[0, 0.08, 0]}>
-          {/* Dark Mode ambient cyan-teal backlight behind the monitor */}
+          {/* Dark Mode ambient champagne-gold & cyan-teal backlight behind the monitor */}
           {isDark ? (
             <group position={[-0.22, 0.25, -0.58]}>
+              <mesh position={[-0.6, 0.35, 0]}>
+                <planeGeometry args={[3.4, 2.1]} />
+                <meshBasicMaterial color="#f59e0b" transparent opacity={0.14} />
+              </mesh>
               <mesh>
                 <planeGeometry args={[4.1, 2.5]} />
                 <meshBasicMaterial
                   color={materials.rimColor}
                   transparent
-                  opacity={0.18}
+                  opacity={0.16}
                 />
               </mesh>
               <mesh position={[1.4, -0.2, -0.05]}>
@@ -210,7 +235,7 @@ export function DeviceMockup3D({
                 <meshBasicMaterial
                   color={materials.rimSecondary}
                   transparent
-                  opacity={0.16}
+                  opacity={0.15}
                 />
               </mesh>
             </group>
@@ -246,6 +271,19 @@ export function DeviceMockup3D({
                 <meshStandardMaterial color={isDark ? "#18181b" : "#e2e8f0"} />
               )}
             </mesh>
+            {/* Champagne-gold lower metallic accent strip in Dark Mode */}
+            {isDark ? (
+              <mesh position={[0, -1.07, 0.078]}>
+                <planeGeometry args={[2.1, 0.022]} />
+                <meshStandardMaterial
+                  color="#f59e0b"
+                  emissive="#f59e0b"
+                  emissiveIntensity={0.6}
+                  metalness={0.92}
+                  roughness={0.2}
+                />
+              </mesh>
+            ) : null}
             {/* Monitor neck & base */}
             <mesh position={[0, -1.36, -0.04]}>
               <boxGeometry args={[0.38, 0.56, 0.09]} />

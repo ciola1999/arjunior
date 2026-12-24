@@ -2,6 +2,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 :root {
   --bg: #f8fafc;
   --surface: #ffffff;
@@ -15,35 +21,45 @@
   --accent-fg: #ffffff;
   --accent-teal: #0d9488;
   --accent-teal-text: #0f766e;
+  --gold: #b45309;
+  --gold-soft: #d97706;
+  --gold-line: rgba(180, 83, 9, 0.28);
+  --gold-subtle: rgba(217, 119, 6, 0.08);
+  --spotlight-color: rgba(3, 105, 161, 0.06);
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
   --danger-border: #fecaca;
   --success: #047857;
   --success-bg: #ecfdf5;
   --success-border: #a7f3d0;
-  --glass-bg: rgba(248, 250, 252, 0.85);
+  --glass-bg: rgba(248, 250, 252, 0.86);
 }
 
 .dark {
-  --bg: #09090b;
-  --surface: #111114;
-  --surface-muted: #18181b;
-  --border: #27272a;
-  --border-input: #71717a;
+  --bg: #050608;
+  --surface: #0b0d12;
+  --surface-muted: #12151d;
+  --border: #202430;
+  --border-input: #64748b;
   --fg: #f4f4f5;
   --fg-muted: #a1a1aa;
   --accent: #22d3ee;
   --accent-text: #22d3ee;
-  --accent-fg: #09090b;
+  --accent-fg: #050608;
   --accent-teal: #2dd4bf;
   --accent-teal-text: #2dd4bf;
+  --gold: #f59e0b;
+  --gold-soft: #fcd34d;
+  --gold-line: rgba(245, 158, 11, 0.48);
+  --gold-subtle: rgba(245, 158, 11, 0.14);
+  --spotlight-color: rgba(245, 158, 11, 0.13);
   --danger: #f87171;
   --danger-bg: rgba(127, 29, 29, 0.25);
   --danger-border: rgba(248, 113, 113, 0.45);
   --success: #34d399;
   --success-bg: rgba(6, 78, 59, 0.3);
   --success-border: rgba(52, 211, 153, 0.45);
-  --glass-bg: rgba(9, 9, 11, 0.84);
+  --glass-bg: rgba(5, 6, 8, 0.78);
 }
 
 @theme inline {
@@ -59,9 +75,12 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-teal: var(--accent-teal);
   --color-accent-teal-text: var(--accent-teal-text);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-display), Georgia, serif;
 }
 
 @layer base {
@@ -78,9 +97,9 @@
     color: var(--fg);
     font-family: var(--font-sans);
     transition:
-      background-color 300ms ease,
-      color 300ms ease,
-      border-color 300ms ease;
+      background-color 320ms ease,
+      color 320ms ease,
+      border-color 320ms ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -114,7 +133,8 @@
     transition:
       background-color 300ms ease,
       border-color 300ms ease,
-      color 300ms ease;
+      color 300ms ease,
+      transform 220ms ease;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -133,7 +153,209 @@
   }
 }
 
-/* Smooth CSS 3D hover tilt for low-tier / fallback hero showcase */
+/* Editorial Display Font Helper */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.dark .editorial-gold-text {
+  background-image: linear-gradient(
+    115deg,
+    #fde68a 0%,
+    #f59e0b 55%,
+    #fef3c7 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Luxury gold hairline divider for architectural section separation */
+.gold-hairline {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold-line),
+    transparent
+  );
+}
+
+/* Obsidian Nordic Aurora silk keyframes (GPU-composited transform & opacity only) */
+@keyframes aurora-drift-a {
+  0% {
+    transform: translate3d(-4%, -2%, 0) rotate(-12deg) scale(1);
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) rotate(-6deg) scale(1.08);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(-4%, -2%, 0) rotate(-12deg) scale(1);
+    opacity: 0.58;
+  }
+}
+
+@keyframes aurora-drift-b {
+  0% {
+    transform: translate3d(4%, 2%, 0) rotate(10deg) scale(1.04);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(-5%, -3%, 0) rotate(4deg) scale(0.96);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(4%, 2%, 0) rotate(10deg) scale(1.04);
+    opacity: 0.45;
+  }
+}
+
+@keyframes aurora-shimmer {
+  0% {
+    transform: translate3d(0%, 2%, 0) scaleX(0.95);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scaleX(1.06);
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate3d(0%, 2%, 0) scaleX(0.95);
+    opacity: 0.3;
+  }
+}
+
+.aurora-ribbon-a {
+  animation: aurora-drift-a 24s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.aurora-ribbon-b {
+  animation: aurora-drift-b 28s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.aurora-ribbon-gold {
+  animation: aurora-shimmer 20s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+[data-paused="true"] .aurora-ribbon-a,
+[data-paused="true"] .aurora-ribbon-b,
+[data-paused="true"] .aurora-ribbon-gold {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-ribbon-a,
+  .aurora-ribbon-b,
+  .aurora-ribbon-gold {
+    animation: none;
+  }
+}
+
+/* Luminous Champagne-Gold Border Beam (Dark Mode landmark cards only) */
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.dark .gold-border-beam {
+  position: relative;
+}
+
+.dark .gold-border-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 230deg,
+    rgba(45, 212, 191, 0.55) 280deg,
+    rgba(245, 158, 11, 0.85) 325deg,
+    rgba(252, 211, 77, 0.95) 348deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: beam-spin 7s linear infinite;
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark .gold-border-beam::after {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+/* Pointer-tracking spotlight sheen on cards (desktop pointer only) */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    440px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight-color),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+@media (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Subtle gold top-edge sheen in Dark Mode */
+.dark .luxury-top-edge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(245, 158, 11, 0.58),
+    transparent
+  );
+  z-index: 2;
+}
+
+/* Smooth CSS 3D hover tilt for low-tier / mobile fallback hero showcase */
 .fallback-tilt-stage {
   perspective: 1100px;
 }
