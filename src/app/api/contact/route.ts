@@ -122,11 +122,14 @@ async function sendEmailViaResend(params: {
 async function sendTelegramNotification(
   plainText: string,
 ): Promise<RelayOutcome> {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const rawToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
-  if (!token || !chatId) {
+  if (!rawToken || !chatId) {
     return { status: "skipped" };
   }
+
+  // Strip accidental "bot" prefix if pasted directly from a URL
+  const token = rawToken.replace(/^bot/i, "");
 
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
@@ -140,7 +143,12 @@ async function sendTelegramNotification(
   });
 
   if (!res.ok) {
-    throw new Error("Telegram relay failed");
+    const errBody = (await res.json().catch(() => null)) as {
+      description?: string;
+    } | null;
+    throw new Error(
+      `Telegram HTTP ${res.status}: ${errBody?.description ?? "unknown"}`,
+    );
   }
   return { status: "sent" };
 }
@@ -149,21 +157,25 @@ async function sendFonnteNotification(
   plainText: string,
 ): Promise<RelayOutcome> {
   const token = process.env.FONNTE_TOKEN?.trim();
-  const target = process.env.FONNTE_TARGET_NUMBER?.trim();
-  if (!token || !target) {
+  const rawTarget = process.env.FONNTE_TARGET_NUMBER?.trim();
+  if (!token || !rawTarget) {
     return { status: "skipped" };
   }
+
+  const target = rawTarget.replaceAll(/[^\d]/g, "");
+  const formBody = new URLSearchParams({
+    target,
+    message: plainText,
+    countryCode: "62",
+  });
 
   const res = await fetch("https://api.fonnte.com/send", {
     method: "POST",
     headers: {
       Authorization: token,
-      "Content-Type": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
     },
-    body: JSON.stringify({
-      target,
-      message: plainText,
-    }),
+    body: formBody,
     signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
   });
 
@@ -303,15 +315,21 @@ export async function POST(request: Request) {
   ]);
 
   const channelNames = ["resend", "telegram", "fonnte"] as const;
+  const summary: Record<string, string> = {};
   results.forEach((result, idx) => {
-    if (result.status === "rejected") {
+    const name = channelNames[idx];
+    if (result.status === "fulfilled") {
+      summary[name] = result.value.status;
+    } else {
+      summary[name] = "failed";
       const msg =
         result.reason instanceof Error
           ? result.reason.message
           : "unknown error";
-      console.error(`[contact] channel ${channelNames[idx]} failed:`, msg);
+      console.error(`[contact] channel ${name} failed:`, msg);
     }
   });
+  console.info("[contact] relay summary:", summary);
 
   const sentCount = results.filter(
     (r) => r.status === "fulfilled" && r.value.status === "sent",

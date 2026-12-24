@@ -40,6 +40,61 @@ export function useDesktopMotion(): boolean {
   return enabled;
 }
 
+/**
+ * Reliable reveal trigger backed by IntersectionObserver + immediate viewport check.
+ * Guarantees elements already in or above the viewport never get stuck at opacity: 0.
+ */
+function useVisibleOnce(
+  ref: React.RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+): boolean {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) {
+      setVisible(true);
+      return;
+    }
+
+    const node = ref.current;
+    if (!node) {
+      setVisible(true);
+      return;
+    }
+
+    const checkInOrAboveViewport = () => {
+      const rect = node.getBoundingClientRect();
+      return rect.top < window.innerHeight * 1.05 && rect.bottom > -100;
+    };
+
+    if (
+      checkInOrAboveViewport() ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (
+          entry.isIntersecting ||
+          entry.boundingClientRect.top < window.innerHeight
+        ) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -20px 0px", threshold: 0.01 },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, enabled]);
+
+  return visible;
+}
+
 export function Reveal({
   children,
   className,
@@ -52,15 +107,22 @@ export function Reveal({
   y?: number;
 }) {
   const enabled = useDesktopMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useVisibleOnce(ref, enabled);
+
   if (!enabled) {
-    return <div className={className}>{children}</div>;
+    return (
+      <div ref={ref} className={className}>
+        {children}
+      </div>
+    );
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
+      ref={ref}
+      initial={false}
+      animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : y }}
       transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
@@ -147,6 +209,10 @@ export function MagneticWrap({
   );
 }
 
+/**
+ * Clean container wrapper (child StaggerItem owns its own IntersectionObserver
+ * so cards can never get stuck invisible due to hydration variant propagation).
+ */
 export function StaggerGroup({
   children,
   className,
@@ -154,52 +220,39 @@ export function StaggerGroup({
   children: ReactNode;
   className?: string;
 }) {
-  const enabled = useDesktopMotion();
-  if (!enabled) {
-    return <div className={className}>{children}</div>;
-  }
-
-  return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: "some" }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: 0.08,
-          },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function StaggerItem({
   children,
   className,
+  index = 0,
 }: {
   children: ReactNode;
   className?: string;
+  index?: number;
 }) {
   const enabled = useDesktopMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useVisibleOnce(ref, enabled);
+
   if (!enabled) {
-    return <div className={className}>{children}</div>;
+    return (
+      <div ref={ref} className={className}>
+        {children}
+      </div>
+    );
   }
 
   return (
     <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 22 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-        },
+      ref={ref}
+      initial={false}
+      animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 18 }}
+      transition={{
+        duration: 0.5,
+        delay: Math.min(index * 0.08, 0.32),
+        ease: [0.22, 1, 0.36, 1],
       }}
       className={className}
     >

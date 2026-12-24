@@ -35,7 +35,7 @@ export function BentoSection() {
 
         <StaggerGroup className="mt-9 grid grid-cols-1 gap-4 md:grid-cols-12 lg:gap-5">
           {/* Card 1: Brief Profile */}
-          <StaggerItem className="md:col-span-7">
+          <StaggerItem index={0} className="md:col-span-7">
             <SpotlightCard className="h-full p-6 sm:p-7">
               <p className="font-mono text-xs font-medium text-accent-text">
                 {t.bento.profile.eyebrow}
@@ -50,7 +50,7 @@ export function BentoSection() {
           </StaggerItem>
 
           {/* Card 2: Project Scope Stats */}
-          <StaggerItem className="md:col-span-5">
+          <StaggerItem index={1} className="md:col-span-5">
             <SpotlightCard className="h-full p-6 sm:p-7">
               <p className="font-mono text-xs font-medium text-gold">
                 {t.bento.stats.eyebrow}
@@ -72,7 +72,7 @@ export function BentoSection() {
           </StaggerItem>
 
           {/* Card 3: Education (Generic) */}
-          <StaggerItem className="md:col-span-5">
+          <StaggerItem index={2} className="md:col-span-5">
             <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
               <div>
                 <div className="flex items-center gap-2 font-mono text-xs font-medium text-accent-text">
@@ -93,7 +93,7 @@ export function BentoSection() {
           </StaggerItem>
 
           {/* Card 4: Security & Quality Standards */}
-          <StaggerItem className="md:col-span-7">
+          <StaggerItem index={3} className="md:col-span-7">
             <SpotlightCard className="h-full p-6 sm:p-7">
               <div className="flex items-center gap-2 font-mono text-xs font-medium text-accent-teal-text">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />

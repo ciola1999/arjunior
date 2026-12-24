@@ -12,6 +12,35 @@ const SCREEN_TEXTURES: Record<"dashboard" | "students" | "mobile", string> = {
   mobile: "/images/projects/school-mobile.webp",
 };
 
+function createRadialGlowTexture(
+  innerColor: string,
+  midColor: string,
+): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createRadialGradient(
+      size / 2,
+      size / 2,
+      0,
+      size / 2,
+      size / 2,
+      size / 2,
+    );
+    grad.addColorStop(0, innerColor);
+    grad.addColorStop(0.45, midColor);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createFallbackTexture(
   label: string,
   isDark: boolean,
@@ -63,6 +92,36 @@ export function DeviceMockup3D({
     mobile: null,
   });
 
+  const [glowTextures, setGlowTextures] = useState<{
+    gold: THREE.CanvasTexture;
+    cyan: THREE.CanvasTexture;
+    teal: THREE.CanvasTexture;
+  } | null>(null);
+
+  useEffect(() => {
+    const created = {
+      gold: createRadialGlowTexture(
+        "rgba(245,158,11,0.38)",
+        "rgba(252,211,77,0.14)",
+      ),
+      cyan: createRadialGlowTexture(
+        "rgba(34,211,238,0.4)",
+        "rgba(13,148,136,0.16)",
+      ),
+      teal: createRadialGlowTexture(
+        "rgba(45,212,191,0.36)",
+        "rgba(16,185,129,0.12)",
+      ),
+    };
+    setGlowTextures(created);
+
+    return () => {
+      created.gold.dispose();
+      created.cyan.dispose();
+      created.teal.dispose();
+    };
+  }, []);
+
   useEffect(() => {
     let active = true;
     const loader = new THREE.TextureLoader();
@@ -111,11 +170,11 @@ export function DeviceMockup3D({
   const materials = useMemo(() => {
     if (isDark) {
       return {
-        chassis: "#11131a",
-        stand: "#1c1f28",
+        chassis: "#1a1e29",
+        stand: "#232836",
         bezel: "#050608",
-        metalness: 0.88,
-        roughness: 0.26,
+        metalness: 0.55,
+        roughness: 0.3,
         rimColor: "#22d3ee",
         rimSecondary: "#2dd4bf",
       };
@@ -124,8 +183,8 @@ export function DeviceMockup3D({
       chassis: "#cbd5e1",
       stand: "#94a3b8",
       bezel: "#1e293b",
-      metalness: 0.72,
-      roughness: 0.28,
+      metalness: 0.45,
+      roughness: 0.32,
       rimColor: "#0284c7",
       rimSecondary: "#0d9488",
     };
@@ -221,27 +280,34 @@ export function DeviceMockup3D({
         floatIntensity={motionPaused ? 0 : 0.22}
       >
         <group ref={rigRef} position={[0, 0.08, 0]}>
-          {/* Dark Mode ambient champagne-gold & cyan-teal backlight behind the monitor */}
-          {isDark ? (
-            <group position={[-0.22, 0.25, -0.58]}>
-              <mesh position={[-0.6, 0.35, 0]}>
-                <planeGeometry args={[3.4, 2.1]} />
-                <meshBasicMaterial color="#f59e0b" transparent opacity={0.14} />
-              </mesh>
-              <mesh>
-                <planeGeometry args={[4.1, 2.5]} />
+          {/* Soft feathered radial backlight halos (zero hard rectangular edges) */}
+          {isDark && glowTextures ? (
+            <group position={[-0.1, 0.18, -0.78]}>
+              <mesh position={[-1.05, 0.45, 0]}>
+                <planeGeometry args={[5.2, 4.2]} />
                 <meshBasicMaterial
-                  color={materials.rimColor}
+                  map={glowTextures.gold}
                   transparent
-                  opacity={0.16}
+                  depthWrite={false}
+                  blending={THREE.AdditiveBlending}
                 />
               </mesh>
-              <mesh position={[1.4, -0.2, -0.05]}>
-                <planeGeometry args={[1.9, 2.4]} />
+              <mesh position={[0.15, 0.1, -0.05]}>
+                <planeGeometry args={[6.4, 4.8]} />
                 <meshBasicMaterial
-                  color={materials.rimSecondary}
+                  map={glowTextures.cyan}
                   transparent
-                  opacity={0.15}
+                  depthWrite={false}
+                  blending={THREE.AdditiveBlending}
+                />
+              </mesh>
+              <mesh position={[1.7, -0.35, -0.08]}>
+                <planeGeometry args={[4.4, 4.4]} />
+                <meshBasicMaterial
+                  map={glowTextures.teal}
+                  transparent
+                  depthWrite={false}
+                  blending={THREE.AdditiveBlending}
                 />
               </mesh>
             </group>
