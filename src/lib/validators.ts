@@ -87,14 +87,43 @@ export function isAllowedOrigin(
   originHeader: string | null,
   siteUrl: string | undefined,
   nodeEnv: string | undefined,
+  extraAllowedHosts: Array<string | undefined> = [],
 ): boolean {
   if (!originHeader) return false;
   const parsedOrigin = normalizeOrigin(originHeader);
   if (!parsedOrigin) return false;
 
-  const allowed = new Set<string>(["https://arjunior.my.id"]);
+  const allowed = new Set<string>([
+    "https://arjunior.my.id",
+    "https://www.arjunior.my.id",
+  ]);
   const primaryOrigin = normalizeOrigin(siteUrl);
-  if (primaryOrigin) allowed.add(primaryOrigin);
+  if (primaryOrigin) {
+    allowed.add(primaryOrigin);
+    try {
+      const parsed = new URL(primaryOrigin);
+      if (parsed.protocol === "https:") {
+        if (parsed.hostname.startsWith("www.")) {
+          allowed.add(`https://${parsed.hostname.slice(4)}`);
+        } else {
+          allowed.add(`https://www.${parsed.hostname}`);
+        }
+      }
+    } catch {
+      // Ignore malformed siteUrl
+    }
+  }
+
+  for (const host of extraAllowedHosts) {
+    const trimmed = host?.trim();
+    if (!trimmed) continue;
+    const withProtocol =
+      trimmed.startsWith("http://") || trimmed.startsWith("https://")
+        ? trimmed
+        : `https://${trimmed}`;
+    const normalized = normalizeOrigin(withProtocol);
+    if (normalized) allowed.add(normalized);
+  }
 
   if (nodeEnv !== "production") {
     allowed.add("http://localhost:3000");

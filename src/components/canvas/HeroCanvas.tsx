@@ -98,7 +98,11 @@ function FallbackShowcase({
   );
 }
 
-export function HeroCanvas() {
+export function HeroCanvas({
+  motionPaused = false,
+}: {
+  motionPaused?: boolean;
+}) {
   const { resolvedTheme } = useTheme();
   const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -199,6 +203,7 @@ export function HeroCanvas() {
             isDark={isDark}
             isActive={isVisible && isTabVisible}
             isMobile={false}
+            motionPaused={motionPaused}
             pointerRef={pointerRef}
             onDegrade={handleDegrade}
           />

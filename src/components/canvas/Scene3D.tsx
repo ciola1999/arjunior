@@ -16,6 +16,7 @@ interface Scene3DProps {
   isDark: boolean;
   isActive: boolean;
   isMobile: boolean;
+  motionPaused?: boolean;
   pointerRef: React.RefObject<{ x: number; y: number }>;
   onDegrade: () => void;
 }
@@ -50,6 +51,7 @@ export default function Scene3D({
   isDark,
   isActive,
   isMobile,
+  motionPaused = false,
   pointerRef,
   onDegrade,
 }: Scene3DProps) {
@@ -124,6 +126,7 @@ export default function Scene3D({
       <DeviceMockup3D
         activeScreen={activeScreen}
         isDark={isDark}
+        motionPaused={motionPaused}
         pointerRef={pointerRef}
       />
 
@@ -133,7 +136,7 @@ export default function Scene3D({
             count={26}
             scale={[6.5, 4.0, 3.0]}
             size={1.55}
-            speed={0.22}
+            speed={motionPaused ? 0 : 0.22}
             opacity={0.45}
             color="#fcd34d"
           />
@@ -141,7 +144,7 @@ export default function Scene3D({
             count={14}
             scale={[6.0, 3.5, 2.5]}
             size={1.25}
-            speed={0.18}
+            speed={motionPaused ? 0 : 0.18}
             opacity={0.35}
             color="#22d3ee"
           />

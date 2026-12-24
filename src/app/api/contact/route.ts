@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { checkContactRateLimit, extractClientIp } from "@/lib/rate-limit";
+import {
+  checkContactRateLimit,
+  checkMemoryRateLimit,
+  extractClientIp,
+} from "@/lib/rate-limit";
 import {
   contactPayloadSchema,
   escapeHtml,
@@ -33,8 +37,10 @@ async function verifyTurnstile(
     const body = new URLSearchParams({
       secret,
       response: token,
-      remoteip: remoteIp,
     });
+    if (remoteIp && remoteIp !== "unknown") {
+      body.set("remoteip", remoteIp);
+    }
     const res = await fetch(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       {
@@ -44,10 +50,24 @@ async function verifyTurnstile(
         signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
       },
     );
-    if (!res.ok) return { ok: false };
-    const data = (await res.json()) as { success?: boolean };
-    return { ok: data.success === true };
-  } catch {
+    if (!res.ok) {
+      console.error("[contact] turnstile siteverify HTTP", res.status);
+      return { ok: false };
+    }
+    const data = (await res.json()) as {
+      success?: boolean;
+      "error-codes"?: string[];
+    };
+    if (data.success !== true) {
+      console.error(
+        "[contact] turnstile rejected:",
+        data["error-codes"] ?? "unknown",
+      );
+      return { ok: false };
+    }
+    return { ok: true };
+  } catch (err) {
+    console.error("[contact] turnstile fetch error:", err);
     return { ok: false };
   }
 }
@@ -78,7 +98,7 @@ async function sendEmailViaResend(params: {
   const safeIp = escapeHtml(params.ip);
 
   // Strictly no auto-reply to sender; Arjunior replies manually to control CV distribution.
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from,
     to,
     subject: `[arjunior.my.id] ${params.purposeLabel} - ${params.name}`,
@@ -91,6 +111,10 @@ async function sendEmailViaResend(params: {
       `<hr /><p><small>IP pengirim: ${safeIp}</small></p>`,
     ].join("\n"),
   });
+
+  if (error) {
+    throw new Error(`Resend error: ${error.message}`);
+  }
 
   return { status: "sent" };
 }
@@ -144,7 +168,14 @@ async function sendFonnteNotification(
   });
 
   if (!res.ok) {
-    throw new Error("Fonnte relay failed");
+    throw new Error(`Fonnte HTTP ${res.status}`);
+  }
+  const data = (await res.json().catch(() => null)) as {
+    status?: boolean;
+    reason?: string;
+  } | null;
+  if (data && data.status === false) {
+    throw new Error(`Fonnte rejected: ${data.reason ?? "unknown"}`);
   }
   return { status: "sent" };
 }
@@ -157,8 +188,14 @@ export async function POST(request: Request) {
       origin,
       process.env.NEXT_PUBLIC_SITE_URL,
       process.env.NODE_ENV,
+      [
+        process.env.VERCEL_URL,
+        process.env.VERCEL_BRANCH_URL,
+        process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      ],
     )
   ) {
+    console.error("[contact] forbidden origin:", origin);
     return NextResponse.json(
       { ok: false, error: "Forbidden origin" },
       { status: 403 },
@@ -217,7 +254,16 @@ export async function POST(request: Request) {
   }
 
   // Layer 5: Distributed Rate Limiting (Per-IP 3/hr & Global Circuit Breaker 15/hr)
-  const rateLimit = await checkContactRateLimit(clientIp);
+  let rateLimit: Awaited<ReturnType<typeof checkContactRateLimit>>;
+  try {
+    rateLimit = await checkContactRateLimit(clientIp);
+  } catch (err) {
+    console.error(
+      "[contact] upstash rate-limit error, using fallback:",
+      err instanceof Error ? err.message : "unknown",
+    );
+    rateLimit = checkMemoryRateLimit(clientIp);
+  }
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { ok: false, error: "Too many requests" },
@@ -256,6 +302,17 @@ export async function POST(request: Request) {
     sendFonnteNotification(plainText),
   ]);
 
+  const channelNames = ["resend", "telegram", "fonnte"] as const;
+  results.forEach((result, idx) => {
+    if (result.status === "rejected") {
+      const msg =
+        result.reason instanceof Error
+          ? result.reason.message
+          : "unknown error";
+      console.error(`[contact] channel ${channelNames[idx]} failed:`, msg);
+    }
+  });
+
   const sentCount = results.filter(
     (r) => r.status === "fulfilled" && r.value.status === "sent",
   ).length;
@@ -277,6 +334,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, id: "dev-dry-run" }, { status: 200 });
   }
 
+  console.error("[contact] no notification channels configured in production");
   return NextResponse.json(
     { ok: false, error: "Notification channels not configured" },
     { status: 503 },

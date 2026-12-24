@@ -23,6 +23,21 @@ describe("contact security validators", () => {
     ).toBe(true);
     expect(
       isAllowedOrigin(
+        "https://www.arjunior.my.id",
+        "https://arjunior.my.id",
+        "production",
+      ),
+    ).toBe(true);
+    expect(
+      isAllowedOrigin(
+        "https://arjunior-preview.vercel.app",
+        "https://arjunior.my.id",
+        "production",
+        ["arjunior-preview.vercel.app"],
+      ),
+    ).toBe(true);
+    expect(
+      isAllowedOrigin(
         "https://arjunior.web.id",
         "https://arjunior.my.id",
         "production",

@@ -39,12 +39,14 @@ function createFallbackTexture(
 interface DeviceMockup3DProps {
   activeScreen: ScreenKey;
   isDark: boolean;
+  motionPaused?: boolean;
   pointerRef: React.RefObject<{ x: number; y: number }>;
 }
 
 export function DeviceMockup3D({
   activeScreen,
   isDark,
+  motionPaused = false,
   pointerRef,
 }: DeviceMockup3DProps) {
   const rigRef = useRef<THREE.Group>(null);
@@ -213,7 +215,11 @@ export function DeviceMockup3D({
 
   return (
     <>
-      <Float speed={1.5} rotationIntensity={0.08} floatIntensity={0.22}>
+      <Float
+        speed={motionPaused ? 0 : 1.5}
+        rotationIntensity={motionPaused ? 0 : 0.08}
+        floatIntensity={motionPaused ? 0 : 0.22}
+      >
         <group ref={rigRef} position={[0, 0.08, 0]}>
           {/* Dark Mode ambient champagne-gold & cyan-teal backlight behind the monitor */}
           {isDark ? (

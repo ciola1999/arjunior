@@ -148,7 +148,7 @@ export function HeroSection() {
           offset={16}
           className="flex flex-col gap-3 lg:col-span-7"
         >
-          <HeroCanvas />
+          <HeroCanvas motionPaused={auroraPaused} />
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             {showLightNudge ? (
@@ -170,8 +170,16 @@ export function HeroSection() {
                 type="button"
                 aria-pressed={auroraPaused}
                 onClick={() => setAuroraPaused((prev) => !prev)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-amber-500/30 bg-zinc-950/70 px-3 py-1 font-mono text-[11px] text-zinc-300 transition-colors hover:border-amber-400/60 hover:text-amber-200"
+                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-amber-500/30 bg-zinc-950/75 px-3.5 py-1 font-mono text-[11px] text-zinc-200 transition-colors hover:border-amber-400/65 hover:text-amber-200"
               >
+                <span
+                  aria-hidden="true"
+                  className={
+                    auroraPaused
+                      ? "h-1.5 w-1.5 rounded-full bg-zinc-500"
+                      : "h-1.5 w-1.5 rounded-full bg-emerald-400"
+                  }
+                />
                 {auroraPaused ? (
                   <>
                     <Play className="h-3 w-3" aria-hidden="true" />

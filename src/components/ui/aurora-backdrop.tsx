@@ -84,7 +84,15 @@ export function AuroraBackdrop({
               className="aurora-ribbon-gold absolute bottom-[-120px] left-[18%] h-[320px] w-[660px] rounded-full blur-[115px]"
               style={{
                 background:
-                  "radial-gradient(ellipse at center, rgba(245,158,11,0.24), rgba(252,211,77,0.12) 48%, transparent 78%)",
+                  "radial-gradient(ellipse at center, rgba(245,158,11,0.28), rgba(252,211,77,0.14) 48%, transparent 78%)",
+              }}
+            />
+            {/* Diagonal sweeping silk veil across upper sky */}
+            <div
+              className="aurora-ribbon-a absolute -top-12 right-[12%] h-[160px] w-[760px] rounded-full blur-[65px]"
+              style={{
+                background:
+                  "linear-gradient(105deg, transparent 8%, rgba(45,212,191,0.34) 36%, rgba(34,211,238,0.3) 56%, rgba(252,211,77,0.22) 76%, transparent 92%)",
               }}
             />
           </>
